@@ -69,6 +69,8 @@ int main() {
 | `log::fatal` | Fatal errors — prints and throws `std::runtime_error` |
 | `log::debug_*` | Same as above, but compiled out in release builds |
 
+**All outputs except log::line are starting from new strings. If you need, it can be disabled(and unabled back) by using `log::DisableNewLine()`(`log::UnableNewLine()` for unabling)**
+
 ## Available features
 
 ### Stream-like output

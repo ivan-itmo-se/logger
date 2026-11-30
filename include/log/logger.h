@@ -24,9 +24,9 @@ namespace log {
 
 namespace detail {
 #ifdef _WIN32
-inline void CreateConsole() {
+inline bool CreateConsole() {
     if (GetConsoleWindow() != nullptr) {
-        return;
+        return false;
     }
 
     AllocConsole();
@@ -48,6 +48,8 @@ inline void CreateConsole() {
         SetCurrentConsoleFontEx(hConsole, FALSE, &Font);
     }
     std::ios::sync_with_stdio(true);
+
+    return true;
 }
 
 inline void DestroyConsole() {
@@ -60,9 +62,9 @@ inline void DestroyConsole() {
     FreeConsole();
 }
 #elif defined(__linux__)
-inline void CreateConsole() {
+inline bool CreateConsole() {
     if (isatty(fileno(stdout))) {
-        return;
+        return false;
     }
 
     std::signal(SIGPIPE, SIG_IGN);
@@ -71,7 +73,7 @@ inline void CreateConsole() {
     unlink(fifo_path.c_str());
 
     if (mkfifo(fifo_path.c_str(), 0666) != 0) {
-        return;
+        return false;
     }
 
     pid_t pid = fork();
@@ -91,6 +93,7 @@ inline void CreateConsole() {
         std::setvbuf(stderr, nullptr, _IONBF, 0);
         std::ios::sync_with_stdio(true);
     }
+    return true;
 }
 
 inline void DestroyConsole() {
@@ -147,6 +150,7 @@ namespace themes {
 
 inline int current_theme_index = themes::kDefaultTheme; // Color theme index
 inline const int kThemesNumber = 10; // Number of color themes
+inline bool new_line_disabled = false; // Flag is new line in output disabled
     
 /* Colors arrays.
  * Color array index - corresponding theme index.
@@ -638,6 +642,84 @@ public:
         logger_rec_.is_enabled = is_enabled_;
     } // End of 'logger_output' function
 
+    /* Class constructor.
+     * ARGUMENTS:
+     *   - name of output:
+     *       std::string str;
+     *   - output colors:
+     *       const color fore, back, text;
+     *   - flag for starting output from new line:
+     *       bool is_n_line;
+     *   - flag for debug only output:
+     *       bool is_only_debug;
+     */
+    logger_output(std::string str, const color fore = colors_arrays::kDefaultFore[current_theme_index], const color back = colors_arrays::kDefaultBack[current_theme_index], const color text = colors_arrays::kDefaultFore[current_theme_index], bool is_n_line = true, bool is_only_debug = false)
+        : is_new_line_(is_n_line), name_(str), sub_name_("") {
+        color new_colors[kThemesNumber];
+        for (int i = 0; i < kThemesNumber; i++) {
+            new_colors[i] = fore;
+        }
+        fore_color_ = new_colors;
+
+        for (int i = 0; i < kThemesNumber; i++) {
+            new_colors[i] = back;
+        }
+        back_color_ = new_colors;
+
+        for (int i = 0; i < kThemesNumber; i++) {
+            new_colors[i] = text;
+        }
+        text_color_ = new_colors;
+
+        if (is_only_debug) {
+            is_enabled_ = false;
+        }
+        #ifdef _DEBUG
+        is_enabled_ = true;
+        #endif // _DEBUG
+        logger_rec_.is_enabled = is_enabled_;
+    } // End of 'logger_output' function
+
+    /* Class constructor.
+     * ARGUMENTS:
+     *   - name of output:
+     *       const char* chs;
+     *   - output colors:
+     *       const color fore, back, text;
+     *   - flag for starting output from new line:
+     *       bool is_n_line;
+     *   - flag for debug only output:
+     *       bool is_only_debug;
+     */
+    logger_output(const char* chs, const color fore = colors_arrays::kDefaultFore[current_theme_index], const color back = colors_arrays::kDefaultBack[current_theme_index], const color text = colors_arrays::kDefaultFore[current_theme_index], bool is_n_line = true, bool is_only_debug = false)
+        : is_new_line_(is_n_line), sub_name_("") {
+        color new_colors[kThemesNumber];
+        for (int i = 0; i < kThemesNumber; i++) {
+            new_colors[i] = fore;
+        }
+        fore_color_ = new_colors;
+
+        for (int i = 0; i < kThemesNumber; i++) {
+            new_colors[i] = back;
+        }
+        back_color_ = new_colors;
+
+        for (int i = 0; i < kThemesNumber; i++) {
+            new_colors[i] = text;
+        }
+        text_color_ = new_colors;
+
+        name_ = chs;
+
+        if (is_only_debug) {
+            is_enabled_ = false;
+        }
+        #ifdef _DEBUG
+        is_enabled_ = true;
+        #endif // _DEBUG
+        logger_rec_.is_enabled = is_enabled_;
+    } // End of 'logger_output' function
+
     /* Add subname type of output function.
      * ARGUMENTS:
      *   - new name:
@@ -680,9 +762,11 @@ public:
     void OutputName() {
         std::cout << SetDef();
         if (is_new_line_ && name_ != "") {
-            std::cout << std::endl;
+            if (!new_line_disabled) {
+                std::cout << std::endl;
+            }
             Time();
-        } else if (is_new_line_) {
+        } else if (is_new_line_ && !new_line_disabled) {
             std::cout << std::endl;
         }
         if (name_ != "") {
@@ -871,10 +955,11 @@ public:
             return;
         }
         is_console_created_ = true;
-        detail::CreateConsole();
-        std::cout << logger_base::SetColor(colors_arrays::kTimeFore[current_theme_index], colors_arrays::kDefaultBack[current_theme_index]);
-        std::time_t t_c = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-        std::cout << std::put_time(std::localtime(&t_c), "[%d.%m.%Y %H:%M:%S]") << "<LOGGER CREATED>\n" << logger_base::SetDef();
+        if (detail::CreateConsole()) {
+            std::cout << logger_base::SetColor(colors_arrays::kTimeFore[current_theme_index], colors_arrays::kDefaultBack[current_theme_index]);
+            std::time_t t_c = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+            std::cout << std::put_time(std::localtime(&t_c), "[%d.%m.%Y %H:%M:%S]") << "<LOGGER CREATED>\n" << logger_base::SetDef();
+        }
     } // End of 'logger_console' function
 
     /* Class destructor */
@@ -1087,6 +1172,22 @@ inline std::string GetThemeName(int theme_index = 0) {
 inline std::string GetColorThemeName(int theme_index = 0) {
     return GetThemeName(theme_index);
 } // End of 'GetColorThemeName' function.
+
+/* Dissable new lines in logger outputs function.
+ * ARGUMENTS: None.
+ * RETURNS: None.
+ */
+inline void DisableNewLine() {
+    new_line_disabled = true;
+} // End of 'DisableNewLine' function.
+
+/* Unable new lines in logger outputs function.
+ * ARGUMENTS: None.
+ * RETURNS: None.
+ */
+inline void UnableNewLine() {
+    new_line_disabled = false;
+} // End of 'UnableNewLine' function.
 
 } // namespace log
 
