@@ -1,27 +1,27 @@
 #include <log/logger.h>
 
 int main() {
-    log::SetColorTheme(log::themes::kCyberpunk);
-    log::info << "INFO";
-    log::error << "ERROR";
-    log::warning << "WARNING";
-    log::sys >> "system part" << "SYSTEM";
-    log::test >> "Megatest" << "TEST";
-    log::out << log::SetBackColor(0xFF00FF) << "TEXT";
-    log::out << log::SetBackColor(0xFFAAFF) << "TEXT";
-    log::out << log::SetBackColor(0xFF0000) << "TEXT";
-    log::line << " same line text" << std::endl;
+    logr::SetColorTheme(logr::themes::kCyberpunk);
+    logr::info << "INFO";
+    logr::error << "ERROR";
+    logr::warning << "WARNING";
+    logr::sys >> "system part" << "SYSTEM";
+    logr::test >> "Megatest" << "TEST";
+    logr::out << logr::SetBackColor(0xFF00FF) << "TEXT";
+    logr::out << logr::SetBackColor(0xFFAAFF) << "TEXT";
+    logr::out << logr::SetBackColor(0xFF0000) << "TEXT";
+    logr::line << " same line text" << std::endl;
 
-    for (int i = 0; i < log::kThemesNumber; i++) {
-        log::SetColorTheme(i);
-        log::info << log::GetThemeName(i) << " theme";
-        log::error << "ERROR";
-        log::warning << "WARNING";
-        log::sys >> "???" << "SYSTEM";
-        log::out << "Some text... ";
-        log::line << "same line text...";
-        log::test >> (log::GetThemeName(i) + " theme test") << "TEST";
-        log::out << log::endl;
+    for (int i = 0; i < logr::kThemesNumber; i++) {
+        logr::SetColorTheme(i);
+        logr::info << logr::GetThemeName(i) << " theme";
+        logr::error << "ERROR";
+        logr::warning << "WARNING";
+        logr::sys >> "???" << "SYSTEM";
+        logr::out << "Some text... ";
+        logr::line << "same line text...";
+        logr::test >> (logr::GetThemeName(i) + " theme test") << "TEST";
+        logr::out << logr::endl;
     }
     
     return 0;
