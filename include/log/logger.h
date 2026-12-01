@@ -67,6 +67,10 @@ inline bool CreateConsole() {
         return false;
     }
 
+    if (!isatty(fileno(stdin))) {
+        return false;
+    }
+
     std::signal(SIGPIPE, SIG_IGN);
 
     std::string fifo_path = "/tmp/logger_console_" + std::to_string(getpid()) + ".fifo";
