@@ -67,7 +67,7 @@ inline bool CreateConsole() {
         return false;
     }
 
-    if (!isatty(fileno(stdin))) {
+    if (!isatty(fileno(stderr))) {
         return false;
     }
 
