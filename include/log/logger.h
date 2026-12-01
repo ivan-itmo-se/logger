@@ -20,7 +20,7 @@
 #endif
 
 /* Logger namespace */
-namespace log {
+namespace logr {
 
 namespace detail {
 #ifdef _WIN32
@@ -133,10 +133,10 @@ inline std::ostream& operator<<(std::ostream& cout, const detail::logger_str log
     return cout;
 } // End of 'operator<<' function
 
-#define LOGGER_COLOR_BYTE0(C) ((log::byte)(((log::color)(C))))
-#define LOGGER_COLOR_BYTE1(C) ((log::byte)(((log::color)(C) >> 8)))
-#define LOGGER_COLOR_BYTE2(C) ((log::byte)(((log::color)(C) >> 16)))
-#define LOGGER_COLOR_BYTE3(C) ((log::byte)(((log::color)(C) >> 24)))
+#define LOGGER_COLOR_BYTE0(C) ((logr::byte)(((logr::color)(C))))
+#define LOGGER_COLOR_BYTE1(C) ((logr::byte)(((logr::color)(C) >> 8)))
+#define LOGGER_COLOR_BYTE2(C) ((logr::byte)(((logr::color)(C) >> 16)))
+#define LOGGER_COLOR_BYTE3(C) ((logr::byte)(((logr::color)(C) >> 24)))
 
 /* Themes indexes */
 namespace themes {
@@ -159,7 +159,7 @@ inline bool new_line_disabled = false; // Flag is new line in output disabled
 /* Colors arrays.
  * Color array index - corresponding theme index.
  * Order: Default, TAMColors, VSCodeDark, Dracula, SolarizedLight, Monokai, GruvboxDark, Nord, CatppuccinMocha, Cyberpunk.
- * Using: `log::colors_arrays::<color name - 'k...'>[log::current_theme_index / log::themes::<theme name - 'k...'>]`
+ * Using: `logr::colors_arrays::<color name - 'k...'>[logr::current_theme_index / logr::themes::<theme name - 'k...'>]`
  */
 namespace colors_arrays {
     const color kDefaultBack[10] = {0x141620, 0x030818, 0x1E1E1E, 0x282A36, 0xFDF6E3, 0x272822, 0x282828, 0x2E3440, 0x1E1E2E, 0x0A0014};
@@ -1193,6 +1193,6 @@ inline void UnableNewLine() {
     new_line_disabled = false;
 } // End of 'UnableNewLine' function.
 
-} // namespace log
+} // namespace logr
 
 #endif /* LOG_LOGGER_H_ */
