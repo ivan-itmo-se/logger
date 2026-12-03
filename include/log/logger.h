@@ -155,6 +155,7 @@ namespace themes {
 inline int current_theme_index = themes::kDefaultTheme; // Color theme index
 inline const int kThemesNumber = 10; // Number of color themes
 inline bool new_line_disabled = false; // Flag is new line in output disabled
+inline bool show_time = true; // Flag is show time in outputs
     
 /* Colors arrays.
  * Color array index - corresponding theme index.
@@ -299,6 +300,10 @@ public:
      * RETURNS: None.
      */
     static void Time() {
+        if (!show_time) {
+            return;
+        }
+
         std::cout << SetColor(colors_arrays::kTimeFore[current_theme_index], colors_arrays::kDefaultBack[current_theme_index]);
         std::time_t t_c = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
         std::cout << std::put_time(std::localtime(&t_c), "[%d.%m.%Y %H:%M:%S]");
@@ -1177,7 +1182,7 @@ inline std::string GetColorThemeName(int theme_index = 0) {
     return GetThemeName(theme_index);
 } // End of 'GetColorThemeName' function.
 
-/* Dissable new lines in logger outputs function.
+/* Disable new lines in logger outputs function.
  * ARGUMENTS: None.
  * RETURNS: None.
  */
@@ -1185,13 +1190,29 @@ inline void DisableNewLine() {
     new_line_disabled = true;
 } // End of 'DisableNewLine' function.
 
-/* Unable new lines in logger outputs function.
+/* Enable new lines in logger outputs function.
  * ARGUMENTS: None.
  * RETURNS: None.
  */
-inline void UnableNewLine() {
+inline void EnableNewLine() {
     new_line_disabled = false;
-} // End of 'UnableNewLine' function.
+} // End of 'EnableNewLine' function.
+
+/* Disable showing time in logger outputs function.
+ * ARGUMENTS: None.
+ * RETURNS: None.
+ */
+inline void HideTime() {
+    show_time = false;
+} // End of 'HideTime' function.
+
+/* Enable showing time in logger outputs function.
+ * ARGUMENTS: None.
+ * RETURNS: None.
+ */
+inline void ShowTime() {
+    show_time = true;
+} // End of 'ShowTime' function.
 
 } // namespace logr
 

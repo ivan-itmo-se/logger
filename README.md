@@ -69,7 +69,9 @@ int main() {
 | `logr::fatal` | Fatal errors — prints and throws `std::runtime_error` |
 | `logr::debug_*` | Same as above, but compiled out in release builds |
 
-**All outputs except logr::line are starting from new strings. If you need, it can be disabled(and unabled back) by using `logr::DisableNewLine()`(`logr::UnableNewLine()` for unabling)**
+- **All outputs except `logr::line` are starting from new strings. If you need, it can be disabled(and enabled back) by using `logr::DisableNewLine()`(`logr::EnableNewLine()` for unabling)**
+
+- **All outputs except `logr::line` and `logr::out` output time in beginning. If you need, it can be disabled(and enabled back) by using `logr::HideTime()`(`logr::ShowTime()` for unabling)**
 
 ## Available features
 
