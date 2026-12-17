@@ -7,8 +7,14 @@
 #include <format>
 #include <chrono>
 
+#include <vector>
+#include <span>
+#include <map>
+
 #include <cstdio>
 #include <cstdlib>
+
+#include <cstddef>
 
 #ifdef _WIN32
     #include <windows.h>
@@ -351,6 +357,104 @@ public:
     ~logger_rec() {
     } // End of '~logger_rec' function
 
+    /* Outputing std::vector function.
+     * ARGUMENTS:
+     *   - vector to print:
+     *       const std::vector<T> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    template<typename T>
+    logger_rec& operator<<(const std::vector<T>& vec) {
+        if (!is_enabled) {
+            return *this;
+        }
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << vec[i] << ", ";
+        }
+        std::cout << vec[vec.size() - 1] << "}";
+
+        if (is_colored) {
+            is_colored = false;
+        }
+        return *this;
+    } // End of 'operator<<' function
+
+    /* Outputing std::vector with bool values function.
+     * ARGUMENTS:
+     *   - vector to print:
+     *       const std::vector<bool> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    logger_rec& operator<<(const std::vector<bool>& vec) {
+        if (!is_enabled) {
+            return *this;
+        }
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << (vec[i] ? "true" : "false") << ", ";
+        }
+        std::cout << (vec[vec.size() - 1] ? "true" : "false") << "}";
+
+        if (is_colored) {
+            is_colored = false;
+        }
+        return *this;
+    } // End of 'operator<<' function
+
+    /* Outputing std::span function.
+     * ARGUMENTS:
+     *   - span to print:
+     *       const std::span<T> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    template<typename T>
+    logger_rec& operator<<(const std::span<T>& vec) {
+        if (!is_enabled) {
+            return *this;
+        }
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << vec[i] << ", ";
+        }
+        std::cout << vec[vec.size() - 1] << "}";
+
+        if (is_colored) {
+            is_colored = false;
+        }
+        return *this;
+    } // End of 'operator<<' function
+
+    /* Outputing std::span with bool values function.
+     * ARGUMENTS:
+     *   - span to print:
+     *       const std::span<bool> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    logger_rec& operator<<(const std::span<bool>& vec) {
+        if (!is_enabled) {
+            return *this;
+        }
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << (vec[i] ? "true" : "false") << ", ";
+        }
+        std::cout << (vec[vec.size() - 1] ? "true" : "false") << "}";
+
+        if (is_colored) {
+            is_colored = false;
+        }
+        return *this;
+    } // End of 'operator<<' function
+
     /* Outputing string function.
      * ARGUMENTS:
      *   - string to print:
@@ -527,6 +631,80 @@ public:
         if (is_colored) {
             is_colored = false;
         }        
+        return *this;
+    } // End of 'operator<<' function
+
+    /* Outputing nullptr function.
+     * ARGUMENTS:
+     *   - nullptr:
+     *       const std::nullptr_t null_value;
+     * RETURNS:
+     *   (logger_rec& ) reference to logger_rec.
+     */
+    logger_rec& operator<<(const std::nullptr_t null_value) {
+        if (!is_enabled) {
+            return *this;
+        }  
+        std::cout << "nullptr";
+        if (is_colored) {
+            is_colored = false;
+        }        
+        return *this;
+    } // End of 'operator<<' function
+
+    /* Outputing pointer function.
+     * ARGUMENTS:
+     *   - pointer to print:
+     *       const T* ptr;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    template<typename T>
+    logger_rec& operator<<(const T* ptr) {
+        if (!is_enabled) {
+            return *this;
+        }
+
+        if (ptr == nullptr) {
+            std::cout << "nullptr";
+        } else {
+            std::cout << ptr;
+        }
+
+        if (is_colored) {
+            is_colored = false;
+        }
+        return *this;
+    } // End of 'operator<<' function
+
+    /* Outputing std::map function.
+     * ARGUMENTS:
+     *   - map to print:
+     *       const std::map<T1, T2> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    template<typename T1, typename T2>
+    logger_rec& operator<<(const std::map<T1, T2>& map) {
+        if (!is_enabled) {
+            return *this;
+        }
+
+        std::cout << "{";
+        int i = 0;
+        for (auto& elem : map) {
+            if (i == map.size() - 1) {
+                *this << "[" << elem.first << ", " << elem.second << "]";
+                continue;    
+            }
+            *this << "[" << elem.first << ", " << elem.second << "], ";
+            i++;
+        }
+        std::cout << "}";
+
+        if (is_colored) {
+            is_colored = false;
+        }
         return *this;
     } // End of 'operator<<' function
 
@@ -794,6 +972,96 @@ public:
         }
     } // End of 'OutputName' function
 
+    /* Outputing std::vector function.
+     * ARGUMENTS:
+     *   - vector to print:
+     *       const std::vector<T> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to logger_rec.
+     */
+    template<typename T>
+    logger_rec& operator<<(const std::vector<T>& vec) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << vec[i] << ", ";
+        }
+        std::cout << vec[vec.size() - 1] << "}";
+
+        return logger_rec_;
+    } // End of 'operator<<' function
+
+    /* Outputing std::vector with bool values function.
+     * ARGUMENTS:
+     *   - vector to print:
+     *       const std::vector<bool> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to logger_rec.
+     */
+    logger_rec& operator<<(const std::vector<bool>& vec) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << (vec[i] ? "true" : "false") << ", ";
+        }
+        std::cout << (vec[vec.size() - 1] ? "true" : "false") << "}";
+
+        return logger_rec_;
+    } // End of 'operator<<' function
+
+    /* Outputing std::span function.
+     * ARGUMENTS:
+     *   - span to print:
+     *       const std::span<T> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to logger_rec.
+     */
+    template<typename T>
+    logger_rec& operator<<(const std::span<T>& vec) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << vec[i] << ", ";
+        }
+        std::cout << vec[vec.size() - 1] << "}";
+
+        return logger_rec_;
+    } // End of 'operator<<' function
+
+    /* Outputing std::span with bool values function.
+     * ARGUMENTS:
+     *   - span to print:
+     *       const std::span<bool> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to logger_rec.
+     */
+    logger_rec& operator<<(const std::span<bool>& vec) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+
+        std::cout << "{";
+        for (int i = 0; i < vec.size() - 1; i++) {
+            std::cout << (vec[i] ? "true" : "false") << ", ";
+        }
+        std::cout << (vec[vec.size() - 1] ? "true" : "false") << "}";
+
+        return logger_rec_;
+    } // End of 'operator<<' function
+
     /* Outputing string function.
      * ARGUMENTS:
      *   - string to print:
@@ -951,6 +1219,75 @@ public:
         std::cout << std::endl;
         return logger_rec_;
     } // End of 'operator<<' function
+
+    /* Outputing nullptr function.
+     * ARGUMENTS:
+     *   - nullptr to print:
+     *       const std::nullptr_t null_value;
+     * RETURNS:
+     *   (logger_rec& ) reference to logger_rec.
+     */
+    logger_rec& operator<<(const std::nullptr_t null_value) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+        std::cout << "nullptr";
+        return logger_rec_;
+    } // End of 'operator<<' function
+
+    /* Outputing pointer function.
+     * ARGUMENTS:
+     *   - pointer to print:
+     *       const T* ptr;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    template<typename T>
+    logger_rec& operator<<(const T* ptr) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+
+        if (ptr == nullptr) {
+            std::cout << "nullptr";
+        } else {
+            std::cout << ptr;
+        }
+
+        return logger_rec_;
+    } // End of 'operator<<' function
+
+    /* Outputing std::map function.
+     * ARGUMENTS:
+     *   - map to print:
+     *       const std::map<T1, T2> vec;
+     * RETURNS:
+     *   (logger_rec& ) reference to this logger_rec.
+     */
+    template<typename T1, typename T2>
+    logger_rec& operator<<(const std::map<T1, T2>& map) {
+        if (!is_enabled_) {
+            return logger_rec_;
+        }
+        OutputName();
+        
+        std::cout << "{";
+        int i = 0;
+        for (auto& elem : map) {
+            if (i == map.size() - 1) {
+                logger_rec_ << "[" << elem.first << ", " << elem.second << "]";
+                continue;    
+            }
+            logger_rec_ << "[" << elem.first << ", " << elem.second << "], ";
+            i++;
+        }
+        std::cout << "}";
+
+        return logger_rec_;
+    } // End of 'operator<<' function
+
 }; // End of 'logger_output' class */
 
 /* 'logger_console' handle class */

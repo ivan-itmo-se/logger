@@ -88,6 +88,11 @@ All outputs (`logr::info`, `logr::error`, `logr::out`, …) support `operator<<`
 | `float` | `logr::info << 3.14f;` |
 | `double` | `logr::info << 3.14;` |
 | `bool` | `logr::info << true;` (prints `true` / `false`) |
+| pointer | `logr::info << ptr;` (prints address) |
+| `nullptr` | `logr::info << nullptr;` (prints `nullptr`) |
+| `std::vector` | `logr::info << std_vec;` (print `{first, ..., last}`)|
+| `std::span` | `logr::info << std_span;` (print `{first, ..., last}`)|
+| `std::map` | `logr::info << std_map;` (print `{[index, value], ...}`)|
 | `std::endl` | `logr::info << std::endl;` |
 | `logr::endl` | `logr::info << logr::endl;` (same as `'\n'`) |
 | `detail::logger_str`(see the doc below) | `logr::info << logr::SetColor(0xFF0000);` |

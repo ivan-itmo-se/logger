@@ -1,2 +1,2 @@
-add_executable(logger_basic example.cpp)
-target_link_libraries(logger_basic PRIVATE logger::logger)
+add_executable(examples example.cpp)
+target_link_libraries(examples PRIVATE logger::logger)
